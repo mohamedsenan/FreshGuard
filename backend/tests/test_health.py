@@ -1,3 +1,8 @@
+import pytest
+
+from app.config import DEFAULT_CORS_ORIGINS, parse_cors_origins
+
+
 def test_health_reports_loaded_v1_model(client):
     response = client.get("/api/v1/health")
 
@@ -43,3 +48,18 @@ def test_cors_does_not_allow_unconfigured_origin(client):
 
     assert response.status_code == 200
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_origins_can_be_configured_from_environment_value():
+    assert parse_cors_origins(
+        "https://freshguard-ui.example,http://localhost:5173/"
+    ) == ["https://freshguard-ui.example", "http://localhost:5173"]
+
+
+def test_cors_origins_default_to_local_vite_origins():
+    assert parse_cors_origins(None) == list(DEFAULT_CORS_ORIGINS)
+
+
+def test_cors_rejects_wildcard_origin():
+    with pytest.raises(ValueError, match="wildcard is not allowed"):
+        parse_cors_origins("*")

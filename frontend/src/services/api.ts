@@ -7,15 +7,6 @@ import type {
 
 const DEFAULT_API_URL = 'http://localhost:8000';
 
-export function getApiBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_URL;
-  if (typeof configured === 'string') {
-    const trimmed = configured.trim().replace(/\/+$/, '');
-    return trimmed;
-  }
-  return DEFAULT_API_URL;
-}
-
 export class ApiRequestError extends Error {
   readonly status?: number;
   readonly isNetworkError: boolean;
@@ -29,6 +20,38 @@ export class ApiRequestError extends Error {
     this.status = options?.status;
     this.isNetworkError = options?.isNetworkError ?? false;
   }
+}
+
+export function getApiBaseUrl(): string {
+  const configured = import.meta.env.VITE_API_URL;
+  const trimmed = typeof configured === 'string'
+    ? configured.trim().replace(/\/+$/, '')
+    : '';
+
+  if (trimmed) {
+    if (import.meta.env.PROD) {
+      let hostname = '';
+      try {
+        hostname = new URL(trimmed).hostname.toLowerCase();
+      } catch {
+        throw new ApiRequestError('VITE_API_URL must be an absolute backend URL in production.');
+      }
+      if (hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1') {
+        throw new ApiRequestError(
+          'VITE_API_URL points to localhost in a production build. Set it to the deployed backend URL.',
+        );
+      }
+    }
+    return trimmed;
+  }
+
+  if (import.meta.env.DEV) {
+    return DEFAULT_API_URL;
+  }
+
+  throw new ApiRequestError(
+    'VITE_API_URL is required for production. Set it to the deployed backend URL and rebuild the frontend.',
+  );
 }
 
 function extractErrorMessage(payload: unknown, status: number): string {

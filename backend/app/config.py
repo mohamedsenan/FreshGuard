@@ -19,21 +19,26 @@ def _positive_int(name: str, default: int) -> int:
     return value
 
 
-MODEL_PATH = Path(os.getenv("FRESHGUARD_MODEL_PATH", str(DEFAULT_MODEL_PATH))).expanduser()
-MAX_UPLOAD_BYTES = _positive_int("FRESHGUARD_MAX_UPLOAD_BYTES", 10 * 1024 * 1024)
-CORS_ORIGINS_SETTING = os.getenv("FRESHGUARD_CORS_ORIGINS")
-if CORS_ORIGINS_SETTING is None:
-    CORS_ALLOWED_ORIGINS = list(DEFAULT_CORS_ORIGINS)
-else:
-    CORS_ALLOWED_ORIGINS = list(
+def parse_cors_origins(value: str | None) -> list[str]:
+    if value is None:
+        return list(DEFAULT_CORS_ORIGINS)
+
+    origins = list(
         dict.fromkeys(
             origin.strip().rstrip("/")
-            for origin in CORS_ORIGINS_SETTING.split(",")
+            for origin in value.split(",")
             if origin.strip()
         )
     )
-if "*" in CORS_ALLOWED_ORIGINS:
-    raise ValueError(
-        "FRESHGUARD_CORS_ORIGINS must list explicit origins; wildcard is not allowed"
-    )
+    if "*" in origins:
+        raise ValueError(
+            "FRESHGUARD_CORS_ORIGINS must list explicit origins; wildcard is not allowed"
+        )
+    return origins
+
+
+MODEL_PATH = Path(os.getenv("FRESHGUARD_MODEL_PATH", str(DEFAULT_MODEL_PATH))).expanduser()
+MAX_UPLOAD_BYTES = _positive_int("FRESHGUARD_MAX_UPLOAD_BYTES", 10 * 1024 * 1024)
+CORS_ORIGINS_SETTING = os.getenv("FRESHGUARD_CORS_ORIGINS")
+CORS_ALLOWED_ORIGINS = parse_cors_origins(CORS_ORIGINS_SETTING)
 SERVICE_NAME = "FreshGuard AI API"
