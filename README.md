@@ -36,6 +36,9 @@ FreshGuard-AI/
 │   ├── tests/               # Backend and API regression tests
 │   ├── requirements.txt
 │   └── requirements-dev.txt
+├── streamlit_app.py         # Free single-service deployment entry point
+├── requirements.txt         # Streamlit Community Cloud dependencies
+├── .streamlit/config.toml   # Theme and 10 MiB upload limit
 ├── docs/                    # API contract and task notes
 ├── frontend/
 │   ├── src/                 # React application and API client
@@ -94,7 +97,7 @@ cp backend/.env.example backend/.env
 
 Create `backend/.env` from `backend/.env.example` if you need to override the
 defaults. The model path resolves from the application package by default, so
-no model-path override is needed for local use or Render's `backend` root.
+no model-path override is needed for local use or Streamlit Community Cloud.
 
 Start the API from the repository root:
 
@@ -118,6 +121,20 @@ The local template sets `VITE_API_URL=http://localhost:8000`. The Vite dev
 server also has an `/api` proxy, but the API client uses `VITE_API_URL` when it
 is set. In production, the frontend requires an explicit non-local backend URL;
 it does not fall back to localhost.
+
+### Streamlit interface
+
+The separate Community Cloud entry point uses the shared backend model loader,
+image processor, and prediction service. From the repository root:
+
+```bash
+python3.12 -m pip install -r requirements.txt
+python3.12 -m streamlit run streamlit_app.py
+```
+
+The React and FastAPI apps remain available for local use and other hosting.
+The Streamlit interface calls the same `predict_image` implementation and
+supports the same 10 MiB maximum image size.
 
 ### Backend tests
 
@@ -150,17 +167,15 @@ The frontend sorts `class_probabilities` and shows the top three. See
 
 ## Environment variables
 
-### Backend
+### FastAPI backend (if separately hosted)
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `FRESHGUARD_MODEL_PATH` | Resolved from `backend/app` | Optional model artifact path override. |
 | `FRESHGUARD_MAX_UPLOAD_BYTES` | `10485760` | Maximum uploaded image size (10 MiB). |
 | `FRESHGUARD_CORS_ORIGINS` | `http://localhost:5173,http://127.0.0.1:5173` | Comma-separated explicit browser origins. Wildcard origins are rejected. |
-| `PORT` | Provided by Render | HTTP port used by the Render start command. |
-| `PYTHON_VERSION` | Set to `3.12.16` on Render | Selects the tested Python runtime. |
 
-### Frontend
+### React frontend (if separately hosted)
 
 | Variable | Local template value | Purpose |
 | --- | --- | --- |
@@ -171,62 +186,74 @@ frontend build. Set the backend's `FRESHGUARD_CORS_ORIGINS` to the actual
 frontend origin. Do not include a trailing path such as `/api/v1` in either
 base URL or origin.
 
-## Render deployment
+## Free deployment: Streamlit Community Cloud
 
-The expected GitHub repository is
-[`mohamedsenan/FreshGuard`](https://github.com/mohamedsenan/FreshGuard). Select
-that repository when creating the two Render services. This preparation did
-not inspect or change Git settings.
+### Platform decision
 
-### Backend Web Service
+Use Streamlit Community Cloud for the free deployment. Vercel can host the
+FastAPI app, but standard function requests are limited to 4.5 MB while
+FreshGuard currently supports uploads up to 10 MiB. Vercel's documented 20 MiB
+request-body beta requires a 4 GB Performance memory configuration, outside the
+requested free standard setup. Keeping the React + FastAPI upload contract on
+Vercel would otherwise require lowering the upload limit or adding direct
+upload storage and more architecture.
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | `backend` |
-| Runtime | Python 3 |
-| Build Command | `pip install -r requirements.txt` |
-| Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
-| Python version | Set `PYTHON_VERSION=3.12.16` |
-| Health Check Path | `/api/v1/health` |
+Streamlit runs the interface and existing inference code together, so uploads
+do not pass through a serverless function request cap. The protected model file
+is 31,774,018 bytes at `backend/model/freshguard_v1.joblib`. Inference reuses
+the existing backend prediction service, and model loading is cached once per
+app process. Streamlit documents shared resource allocations that can range
+from approximately 690 MB minimum to 2.7 GB maximum memory; allocations may
+vary and are not a fixed performance guarantee. No external storage, API key,
+or production URL is required.
 
-Set `FRESHGUARD_MAX_UPLOAD_BYTES=10485760`. Once the static site URL is assigned,
-set `FRESHGUARD_CORS_ORIGINS` to that exact HTTPS origin, for example the value
-format `https://<assigned-frontend-hostname>` (replace the placeholder with the
-actual Render hostname). If local development access is also needed, append
-the two local origins as comma-separated entries. Do not use `*`.
+The original architecture is React/Vite → FastAPI → shared inference code.
+The free deployment runs Streamlit → that same inference code in one service.
+The existing React frontend, FastAPI routes, and API contract remain available;
+the Streamlit entry point shares their protected model and prediction logic.
 
-Backend environment values to enter in Render:
+### Streamlit Community Cloud deployment
 
-```text
-PYTHON_VERSION=3.12.16
-FRESHGUARD_MAX_UPLOAD_BYTES=10485760
-FRESHGUARD_CORS_ORIGINS=https://<assigned-frontend-hostname>
-```
+1. In GitHub Desktop, make sure the repository includes `streamlit_app.py`,
+   root `requirements.txt`, `.streamlit/config.toml`, and the unchanged model at
+   `backend/model/freshguard_v1.joblib`.
+2. Commit and push the local changes using GitHub Desktop.
+3. Sign in at [Streamlit Community Cloud](https://share.streamlit.io/) and
+   connect the GitHub account with admin access to the repository. Public
+   repositories are available after connecting; private repository access can
+   be authorized in Streamlit's linked-account settings.
+4. Choose **Create app**, select `mohamedsenan/FreshGuard` and the branch you
+   use, set the app's root directory to the repository root, and set **Main
+   file path** to `streamlit_app.py`.
+5. Under **Advanced settings**, select Python **3.12**, then deploy. No secrets
+   or environment variables are required for the default configuration.
+6. After the app starts, upload a small test image and confirm a class, a
+   confidence value, and all 16 class probabilities appear. Check Community
+   Cloud's app logs if dependency installation or model integrity checks fail.
 
-The model path is resolved relative to the backend package and is independent
-of the service working directory. The model file must remain part of the
-repository deployment source for the SHA-256 check to pass.
+Streamlit assigns the app URL during deployment; no production URL is
+hard-coded here. To publish future changes, edit locally, review and commit in
+GitHub Desktop, then push. Community Cloud detects the repository update and
+restarts the app.
 
-### Frontend Static Site
+### Environment variables
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | `frontend` |
-| Build Command | `npm install && npm run build` |
-| Publish Directory | `dist` |
-| Environment variable | `VITE_API_URL` set to the actual backend HTTPS base URL |
+No environment variables are required for the default Streamlit deployment.
+Its uploader and `.streamlit/config.toml` both enforce a 10 MiB maximum.
+`FRESHGUARD_MAX_UPLOAD_BYTES` continues to configure the separate FastAPI app.
 
-Set `VITE_API_URL` before the static-site build because Vite embeds it in the
-generated JavaScript. No production URL is prefilled in this repository.
-Enter `VITE_API_URL=https://<assigned-backend-hostname>` in the Static Site's
-environment settings, replacing the placeholder with the assigned backend URL.
-The frontend checks for a missing or localhost API URL in production, but the
-production build cannot be finalized until Render assigns the backend URL.
+### Free-tier limitations
 
-Render's [Free web services](https://render.com/docs/free) spin down after 15
-minutes without inbound traffic and can take about a minute to spin back up.
-That can cause a cold start on the first request after inactivity; Render
-Static Sites do not use a running web-service instance.
+- Community Cloud resources are shared, may change, and are not guaranteed.
+  The first visit after the app has gone idle may take longer while the app
+  wakes and the cached model initializes.
+- The app uses memory for the uploaded image, preview, and inference. The
+  10 MiB limit and decompression-bomb checks help limit memory exhaustion.
+- The React and FastAPI applications remain intact, but are not the selected
+  public deployment path because of Vercel Hobby's request-body limit.
+
+The earlier two-service Render setup is no longer the recommended free route;
+the current deployment path is Streamlit Community Cloud.
 
 ## Limitations and next steps
 

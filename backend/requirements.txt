@@ -1,4 +1,6 @@
 fastapi>=0.115,<1.0
+# FastAPI's current native telemetry integration is incompatible with OpenTelemetry API 1.46.
+opentelemetry-api<1.46
 uvicorn[standard]>=0.34,<1.0
 python-multipart>=0.0.20,<1.0
 Pillow>=11,<13

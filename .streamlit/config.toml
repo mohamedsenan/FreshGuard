@@ -1,0 +1,11 @@
+[server]
+maxUploadSize = 10
+maxMessageSize = 12
+
+[theme]
+base = "light"
+primaryColor = "#4D7C0F"
+backgroundColor = "#F8F7F4"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#112A1F"
+font = "sans serif"
