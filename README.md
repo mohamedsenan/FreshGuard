@@ -174,10 +174,9 @@ base URL or origin.
 ## Render deployment
 
 The expected GitHub repository is
-[`mohamedsenan/FreshGuard`](https://github.com/mohamedsenan/FreshGuard). This
-local directory currently has no `.git` metadata, so verify/connect the intended
-repository yourself before creating the two Render services. No Git remote is
-configured or changed here.
+[`mohamedsenan/FreshGuard`](https://github.com/mohamedsenan/FreshGuard). Select
+that repository when creating the two Render services. This preparation did
+not inspect or change Git settings.
 
 ### Backend Web Service
 
@@ -196,6 +195,14 @@ format `https://<assigned-frontend-hostname>` (replace the placeholder with the
 actual Render hostname). If local development access is also needed, append
 the two local origins as comma-separated entries. Do not use `*`.
 
+Backend environment values to enter in Render:
+
+```text
+PYTHON_VERSION=3.12.16
+FRESHGUARD_MAX_UPLOAD_BYTES=10485760
+FRESHGUARD_CORS_ORIGINS=https://<assigned-frontend-hostname>
+```
+
 The model path is resolved relative to the backend package and is independent
 of the service working directory. The model file must remain part of the
 repository deployment source for the SHA-256 check to pass.
@@ -211,6 +218,10 @@ repository deployment source for the SHA-256 check to pass.
 
 Set `VITE_API_URL` before the static-site build because Vite embeds it in the
 generated JavaScript. No production URL is prefilled in this repository.
+Enter `VITE_API_URL=https://<assigned-backend-hostname>` in the Static Site's
+environment settings, replacing the placeholder with the assigned backend URL.
+The frontend checks for a missing or localhost API URL in production, but the
+production build cannot be finalized until Render assigns the backend URL.
 
 Render's [Free web services](https://render.com/docs/free) spin down after 15
 minutes without inbound traffic and can take about a minute to spin back up.
