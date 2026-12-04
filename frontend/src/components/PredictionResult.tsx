@@ -87,6 +87,10 @@ export function PredictionResult({
   const freshnessDisplay = formatTitleCase(result.freshness);
   const rankedAll = getRankedPredictions(result.class_probabilities);
   const topThree = rankedAll.slice(0, 3);
+  const runnerUp = rankedAll[1];
+  const scoreGap = runnerUp
+    ? (rankedAll[0].probability - runnerUp.probability) * 100
+    : null;
 
   return (
     <section
@@ -97,7 +101,7 @@ export function PredictionResult({
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E4E2DC] pb-5">
         <div>
           <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#112A1F]/55">
-            Primary Prediction · Model v{result.model_version}
+            Leading model label · V{result.model_version}
           </span>
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
             <h3 className="font-serif text-3xl font-semibold tracking-tight text-[#112A1F]">
@@ -125,7 +129,7 @@ export function PredictionResult({
 
         <div className="text-left sm:text-right">
           <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-[#112A1F]/55">
-            Confidence
+            Top-class model probability
           </span>
           <p className="mt-0.5 font-mono text-3xl font-semibold tabular-nums text-[#112A1F]">
             {formatPercent(result.confidence)}
@@ -133,7 +137,7 @@ export function PredictionResult({
         </div>
       </div>
 
-      {/* Confidence Meter */}
+      {/* Model probability visualization */}
       <div className="mt-5">
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#F2F0EA]">
           <div
@@ -145,14 +149,27 @@ export function PredictionResult({
         </div>
       </div>
 
+      <p className="mt-3 rounded-lg bg-[#F8F7F4] px-3.5 py-3 text-xs leading-relaxed text-[#112A1F]/70">
+        {runnerUp && scoreGap !== null ? (
+          <>
+            The leading score is {scoreGap.toFixed(1)} percentage points above{' '}
+            {runnerUp.fruit} {formatTitleCase(runnerUp.freshness)}. A smaller gap means
+            less separation between the top classes. These model probabilities are
+            not calibrated chances that a label is correct.
+          </>
+        ) : (
+          'These model probabilities are not calibrated chances that a label is correct.'
+        )}
+      </p>
+
       {/* Top 3 Ranked Predictions */}
       <div className="mt-6">
         <div className="flex items-center justify-between">
           <h4 className="text-xs font-semibold uppercase tracking-wider text-[#112A1F]/65">
-            Top 3 Predictions
+            Top 3 Model Scores
           </h4>
           <span className="font-mono text-[11px] text-[#112A1F]/50">
-            Ranked from {rankedAll.length} classes
+            {rankedAll.length} supported classes
           </span>
         </div>
 
@@ -253,7 +270,7 @@ export function PredictionResult({
         <p className="flex items-start gap-2 text-xs leading-relaxed text-[#112A1F]/60">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#163829]" aria-hidden="true" />
           <span>
-            Visual surface estimate only. Cannot detect internal spoilage, pathogens, or toxins.
+            Visual surface estimate only. It cannot detect internal spoilage, pathogens, or toxins, or certify food safety.
           </span>
         </p>
 

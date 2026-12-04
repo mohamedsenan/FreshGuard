@@ -11,6 +11,7 @@ export interface PredictionResponse {
   class_name: string;
   fruit: string;
   freshness: FreshnessStatus | string;
+  /** Legacy API field: the predicted class's uncalibrated model probability. */
   confidence: number;
   class_probabilities: Record<string, number>;
   model_version: string;

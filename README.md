@@ -158,12 +158,16 @@ Prediction responses contain:
 
 - `class_name`: combined label such as `banana_fresh`.
 - `fruit` and `freshness`: the split class label.
-- `confidence`: the Random Forest probability for the predicted class.
+- `confidence`: legacy field containing the predicted class's Random Forest
+  probability estimate; it is not calibrated as the chance that the label is
+  correct.
 - `class_probabilities`: probabilities for all 16 classes.
 - `model_version`: bundle version (`1.0`).
 
 The frontend sorts `class_probabilities` and shows the top three. See
 [`docs/API_CONTRACT.md`](docs/API_CONTRACT.md) for request and error details.
+See [`docs/MODEL_RELIABILITY_AUDIT.md`](docs/MODEL_RELIABILITY_AUDIT.md) for
+the input parity, class decoding, and probability interpretation audit.
 
 ## Environment variables
 

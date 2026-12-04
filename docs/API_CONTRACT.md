@@ -54,8 +54,11 @@ request. It documents the response shape and is not evidence of model accuracy.
 }
 ```
 
-`class_probabilities` includes all 16 bundled classes. `confidence` is the
-Random Forest's probability for the predicted class.
+`class_probabilities` includes all 16 bundled classes. `confidence` is a legacy
+field containing the Random Forest's probability estimate for the predicted
+class. It is not a calibrated probability that the prediction is correct.
+Clients should label it as a model probability or score and avoid treating a
+small gap between leading classes as a verified food-safety determination.
 
 Errors use FastAPI's standard response envelope. Status `400` returns a string
 `detail` for an empty or invalid image; `413` returns a string `detail` when the

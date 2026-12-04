@@ -28,7 +28,7 @@ const HOW_IT_WORKS_STEPS = [
     step: '03',
     title: 'Random Forest Inference',
     description:
-      'The fixed FreshGuard V1 Random Forest model scores all 16 fruit-freshness classes and returns the top prediction with calibrated probabilities.',
+      'The fixed FreshGuard V1 Random Forest model ranks all 16 fruit-freshness classes and returns its model probability estimates. Those values are not calibrated chances of correctness.',
     icon: Cpu,
   },
 ];
@@ -199,10 +199,9 @@ export function SupportingSections() {
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-[#112A1F]/75">
               FreshGuard AI pairs a lightweight scikit-learn Random Forest classifier
-              with a 24-feature HSV histogram extractor. Rather than hiding uncertainty
-              behind a black-box score, the interface surfaces the full probability
-              distribution across classes so operators can see when a prediction is
-              decisive versus ambiguous.
+              with a 24-feature HSV histogram extractor. The interface shows the full
+              model probability distribution and the gap between the two leading
+              classes. These values are not calibrated estimates of correctness.
             </p>
 
             <div className="mt-6 rounded-2xl border border-[#D9E5D6] bg-[#F2F7F0] p-5">

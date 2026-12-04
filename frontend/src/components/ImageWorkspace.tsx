@@ -8,7 +8,6 @@ import {
   RefreshCcw,
   Sparkles,
   Trash2,
-  Upload,
 } from 'lucide-react';
 import { formatFileSize, validateImageFile } from '../utils/fileValidation';
 
@@ -179,8 +178,8 @@ export function ImageWorkspace({
             Drop a fruit image to inspect
           </h2>
           <p className="mt-2 max-w-sm text-sm leading-relaxed text-[#112A1F]/65">
-            Drag and drop a clear photo of a single fruit, browse your device, or
-            capture directly with your camera.
+            Drag and drop a clear photo, browse your device, or use the camera
+            option on a supported mobile browser.
           </p>
 
           <div className="mt-6 flex w-full max-w-sm flex-col gap-2.5 sm:flex-row sm:justify-center">
@@ -205,6 +204,9 @@ export function ImageWorkspace({
 
           <p className="mt-5 font-mono text-[11px] text-[#112A1F]/50">
             JPEG, PNG, WebP, BMP, GIF, TIFF · Max 10 MiB
+          </p>
+          <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#112A1F]/50">
+            If your browser does not offer camera capture or denies access, choose Browse Files instead.
           </p>
         </div>
       ) : (
@@ -297,7 +299,7 @@ export function ImageWorkspace({
               disabled={isAnalyzing}
               className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border border-[#D7D4CC] bg-white px-4 py-3 text-sm font-medium text-[#112A1F] transition-colors hover:bg-[#F2F0EA] disabled:cursor-not-allowed disabled:opacity-50 sm:hidden"
             >
-              <Upload className="h-4 w-4" aria-hidden="true" />
+              <Camera className="h-4 w-4" aria-hidden="true" />
               <span>Retake Photo</span>
             </button>
           </div>

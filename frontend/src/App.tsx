@@ -11,7 +11,7 @@ import type { HealthResponse, PredictionResponse } from './types/api';
 const HERO_HIGHLIGHTS = [
   '8 supported fruit varieties across 16 fresh/rotten classes',
   'Top-3 ranked predictions from full class probability distribution',
-  'Direct FastAPI integration with strict client-side validation',
+  'Human-reviewed visual estimates with the full model score distribution',
 ];
 
 export function App() {
@@ -155,14 +155,13 @@ export function App() {
                 id="hero-heading"
                 className="mt-5 font-serif text-4xl font-medium leading-[1.12] tracking-tight text-[#112A1F] sm:text-5xl"
               >
-                Inspect fruit freshness with{' '}
-                <span className="italic text-[#1E4634]">calibrated</span> clarity.
+                Inspect visible fruit condition with{' '}
+                <span className="italic text-[#1E4634]">clearer</span> context.
               </h1>
 
               <p className="mt-5 text-base leading-relaxed text-[#112A1F]/72">
-                Upload or capture a photo of produce to classify fruit type, freshness
-                state, and ranked class probabilities in seconds using our FastAPI
-                inference engine.
+                Upload or capture a photo to see FreshGuard’s leading visual class
+                and the model probability estimates behind its ranking.
               </p>
 
               <ul className="mt-7 space-y-3">
@@ -178,8 +177,8 @@ export function App() {
 
               <div className="mt-8 rounded-xl border border-[#E4E2DC] bg-[#F2F0EA]/70 px-4 py-3.5 text-xs leading-relaxed text-[#112A1F]/70">
                 <span className="font-semibold text-[#112A1F]">Capture tip:</span>{' '}
-                Center a single fruit in even, natural lighting against a neutral
-                background for the cleanest HSV color distribution.
+                Center one fruit in even, natural lighting against a neutral
+                background. Color, framing, and shadows can affect the model scores.
               </div>
             </div>
 
