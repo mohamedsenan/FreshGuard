@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@theme {
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-forest-950: #0B1D15;
+  --color-forest-900: #112A1F;
+  --color-forest-800: #163829;
+  --color-forest-700: #1E4634;
+  --color-forest-600: #2A5E47;
+
+  --color-canvas: #F8F7F4;
+  --color-surface-muted: #F2F0EA;
+  --color-border-subtle: #E4E2DC;
+
+  --color-lime-accent: #84CC16;
+  --color-lime-bright: #A3E635;
+  --color-lime-deep: #4D7C0F;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Custom subtle scrollbars and focus rings */
+:focus-visible {
+  outline: 2px solid #4D7C0F;
+  outline-offset: 2px;
+}
+
+@keyframes pulse-bar {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.animate-progress-indeterminate {
+  animation: pulse-bar 1.35s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
